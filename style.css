@@ -1020,14 +1020,34 @@ input:checked + .slider:before {
 }
 
 /* =========================================================
-   Print Optimization
+   Print Optimization (Suppress browser URL, title, date headers & footers)
    ========================================================= */
+@page {
+  size: A4 portrait;
+  margin: 0mm;
+}
+
 @media print {
-  body {
+  @page {
+    size: A4 portrait;
+    margin: 0mm;
+  }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: #fff !important;
     color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .top-nav, .form-pane, .preview-toolbar, .modal-backdrop {
+  a, a:visited {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+  a[href]:after {
+    content: "" !important;
+  }
+  .top-nav, .form-pane, .preview-toolbar, .modal-backdrop, #gsheetModal, #ledgerModal {
     display: none !important;
   }
   .app-layout, .editor-workspace, .preview-pane, .paper-container {
@@ -1035,11 +1055,17 @@ input:checked + .slider:before {
     height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
   }
   .invoice-paper {
     box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    padding: 12mm 15mm !important;
+    margin: 0 auto !important;
+    width: 100% !important;
     max-width: 100% !important;
+    min-height: auto !important;
+    page-break-after: avoid;
+    page-break-inside: avoid;
   }
 }

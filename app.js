@@ -129,11 +129,13 @@ const el = {
 
   // Apisomi
   apisomiName: document.getElementById('apisomiName'),
+  apisomiTagline: document.getElementById('apisomiTagline'),
   apisomiContact: document.getElementById('apisomiContact'),
   apisomiAddress: document.getElementById('apisomiAddress'),
   apisomiGstin: document.getElementById('apisomiGstin'),
   apisomiPan: document.getElementById('apisomiPan'),
   apisomiState: document.getElementById('apisomiState'),
+  apisomiWeb: document.getElementById('apisomiWeb'),
   gstinStatusLabel: document.getElementById('gstinStatusLabel'),
 
   // Project Header & Calc
@@ -172,6 +174,9 @@ const el = {
   prevMilestone: document.getElementById('prevMilestone'),
 
   prevPartiesBilledByName: document.getElementById('prevPartiesBilledByName'),
+  prevApisomiTagline: document.getElementById('prevApisomiTagline'),
+  prevApisomiWeb: document.getElementById('prevApisomiWeb'),
+  prevApisomiWebWrap: document.getElementById('prevApisomiWebWrap'),
   prevPartiesBilledByContact: document.getElementById('prevPartiesBilledByContact'),
   prevPartiesBilledByAddr: document.getElementById('prevPartiesBilledByAddr'),
   prevPartiesBilledByGst: document.getElementById('prevPartiesBilledByGst'),
@@ -310,7 +315,7 @@ function attachEvents() {
   const liveInputs = [
     el.invDate, el.invDueDate, el.docVersion, el.proposalRef, el.milestoneDesc,
     el.clientName, el.clientContact, el.clientAddress, el.clientGstin, el.clientPan, el.clientEmailPhone,
-    el.apisomiName, el.apisomiContact, el.apisomiAddress, el.apisomiGstin, el.apisomiPan,
+    el.apisomiName, el.apisomiTagline, el.apisomiContact, el.apisomiAddress, el.apisomiGstin, el.apisomiPan, el.apisomiWeb,
     el.projectName, el.projectPeriod, el.bankAccName, el.bankBranch, el.bankAccNo, el.bankIfsc, el.bankUpi,
     el.projectSpecificNote
   ];
@@ -356,7 +361,16 @@ function attachEvents() {
   });
 
   // Actions
-  el.printBtn.addEventListener('click', () => window.print());
+  el.printBtn.addEventListener('click', () => {
+    const oldTitle = document.title;
+    const invNumber = el.fileNamePreview ? el.fileNamePreview.textContent.replace('.pdf', '') : 'Invoice';
+    document.title = invNumber;
+    window.print();
+    window.addEventListener('afterprint', () => {
+      document.title = oldTitle;
+    }, { once: true });
+    setTimeout(() => { document.title = oldTitle; }, 2000);
+  });
   el.downloadPdfBtn.addEventListener('click', exportPdfAndLog);
   el.viewLedgerBtn.addEventListener('click', openLedgerModal);
   el.quickExcelBtn.addEventListener('click', generateExcelWorkbook);
@@ -568,6 +582,18 @@ function updateLivePreview() {
 
   // Parties: Apisomi
   el.prevPartiesBilledByName.textContent = el.apisomiName.value;
+  if (el.prevApisomiTagline && el.apisomiTagline) {
+    el.prevApisomiTagline.textContent = el.apisomiTagline.value;
+  }
+  if (el.prevApisomiWebWrap && el.apisomiWeb) {
+    const webVal = el.apisomiWeb.value.trim();
+    if (webVal) {
+      el.prevApisomiWeb.textContent = webVal;
+      el.prevApisomiWebWrap.classList.remove('hidden');
+    } else {
+      el.prevApisomiWebWrap.classList.add('hidden');
+    }
+  }
   el.prevPartiesBilledByContact.textContent = el.apisomiContact.value;
   el.prevPartiesBilledByAddr.textContent = el.apisomiAddress.value;
   el.prevPartiesBilledByGst.textContent = state.isGstMode ? (el.apisomiGstin.value.trim() || 'Applied for / GST Active') : 'Applied for / Non-GST';
@@ -972,6 +998,8 @@ function resetToDefaults() {
   el.clientStateSelect.value = '06|Haryana';
   el.projectName.value = 'Drone Fleet Telemetry & Cloud Platform';
   el.projectPeriod.value = '01 Oct 2026 – 25 Oct 2026';
+  if (el.apisomiTagline) el.apisomiTagline.value = ': marketing design developement';
+  if (el.apisomiWeb) el.apisomiWeb.value = '';
   el.discountPercent.value = 0;
   state.discountPct = 0;
   el.advanceReceivedInput.value = 0;

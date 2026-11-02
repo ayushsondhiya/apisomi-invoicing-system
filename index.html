@@ -231,6 +231,16 @@
                 <label for="apisomiAddress">Apisomi Registered Address</label>
                 <input type="text" id="apisomiAddress" value="Scheme No. 54, Vijay Nagar, Jabalpur, Madhya Pradesh – 482002, India">
               </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="apisomiTagline">Business Tagline</label>
+                  <input type="text" id="apisomiTagline" value=": marketing design developement">
+                </div>
+                <div class="form-group">
+                  <label for="apisomiWeb">Website URL (Optional, leave blank to hide)</label>
+                  <input type="text" id="apisomiWeb" value="" placeholder="e.g. www.apisomi.com">
+                </div>
+              </div>
               <div class="grid-3">
                 <div class="form-group">
                   <label for="apisomiGstin">Apisomi GSTIN <span id="gstinStatusLabel" class="tag-status">When Received</span></label>
@@ -424,16 +434,14 @@
               <div class="company-block">
                 <div class="comp-title-row">
                   <span class="comp-brand">APISOMI</span>
-                  <span class="comp-separator">|</span>
-                  <span class="comp-services">Software &middot; Web &middot; Mobile &middot; Drone Surveillance &middot; 3D</span>
+                  <span class="comp-services" id="prevApisomiTagline">: marketing design developement</span>
                 </div>
                 <div class="comp-address-line" id="prevApisomiAddress">
                   Scheme No. 54, Vijay Nagar, Jabalpur, Madhya Pradesh – 482002, India
                 </div>
                 <div class="comp-contact-line">
                   <span id="prevApisomiEmail">ayush.sondhiya@apisomi.com</span> &middot; 
-                  <span id="prevApisomiPhone">+91 99779 92588</span> &middot; 
-                  <span class="comp-web">www.apisomi.com</span>
+                  <span id="prevApisomiPhone">+91 99779 92588</span><span id="prevApisomiWebWrap" class="hidden"> &middot; <span class="comp-web" id="prevApisomiWeb"></span></span>
                 </div>
               </div>
             </div>
