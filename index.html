@@ -20,14 +20,10 @@
     <header class="top-nav">
       <div class="nav-brand">
         <div class="logo-badge">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 17 12 22 22 17"></polyline>
-            <polyline points="2 12 12 17 22 12"></polyline>
-          </svg>
+          <img src="assets/apisomi-logo.png" alt="Apisomi" class="nav-logo-img">
         </div>
         <div>
-          <h1 class="brand-title">APISOMI <span class="badge-pro">STUDIO</span></h1>
+          <h1 class="brand-title"><span class="badge-pro">INVOICE STUDIO</span></h1>
           <p class="brand-subtitle">Invoice Generator & Automated Excel Ledger</p>
         </div>
       </div>
@@ -271,7 +267,7 @@
             <div class="grid-3">
               <div class="form-group">
                 <label for="projectName">Project Name</label>
-                <input type="text" id="projectName" value="Drone Fleet Telemetry & Cloud Platform">
+                <input type="text" id="projectName" value="Brand Identity, Web Platform & Growth Campaign">
               </div>
               <div class="form-group">
                 <label for="projectPeriod">Billing / Milestone Period</label>
@@ -283,11 +279,46 @@
               </div>
             </div>
 
+            <!-- Service Category Selector -->
+            <div class="service-selector-box">
+              <div class="service-selector-header">
+                <span class="service-selector-label">Services to Show on Invoice</span>
+                <span class="service-selector-hint">Check or uncheck categories to include/exclude them</span>
+              </div>
+              <div id="serviceCategoryMenu" class="service-checkbox-grid">
+                <label class="service-check-pill">
+                  <input type="checkbox" data-service="marketing" checked>
+                  <span>Marketing</span>
+                </label>
+                <label class="service-check-pill">
+                  <input type="checkbox" data-service="design" checked>
+                  <span>Design</span>
+                </label>
+                <label class="service-check-pill">
+                  <input type="checkbox" data-service="development" checked>
+                  <span>Development</span>
+                </label>
+                <label class="service-check-pill">
+                  <input type="checkbox" data-service="automation">
+                  <span>Automation &amp; AI</span>
+                </label>
+                <label class="service-check-pill">
+                  <input type="checkbox" data-service="3d">
+                  <span>3D &amp; Motion</span>
+                </label>
+                <label class="service-check-pill">
+                  <input type="checkbox" data-service="drone">
+                  <span>Drone Surveillance</span>
+                </label>
+              </div>
+            </div>
+
             <div class="table-responsive mt-2">
               <table class="editor-table" id="itemsInputTable">
                 <thead>
                   <tr>
-                    <th style="width: 38%;">Description</th>
+                    <th style="width: 4%; text-align: center;" title="Show on invoice">✓</th>
+                    <th style="width: 34%;">Description</th>
                     <th style="width: 14%;">SAC</th>
                     <th style="width: 10%;">Qty</th>
                     <th style="width: 12%;">Unit</th>
@@ -427,8 +458,13 @@
             
             <!-- Apisomi Document Header -->
             <div class="doc-header">
-              <div class="header-main-title">
-                <h1 id="prevDocHeading">APISOMI — TAX INVOICE</h1>
+              <div class="header-top-row">
+                <div class="inv-logo-box">
+                  <img src="assets/apisomi-logo.png" alt="Apisomi" class="inv-logo-img">
+                </div>
+                <div class="header-main-title">
+                  <h1 id="prevDocHeading">APISOMI — TAX INVOICE</h1>
+                </div>
               </div>
               
               <div class="company-block">
@@ -551,7 +587,7 @@
             <!-- Project & Line Items Section -->
             <div class="section-heading">Project & Line Items</div>
             <div class="project-header-strip">
-              <strong>Project:</strong> <span id="prevProjectName">Drone Fleet Telemetry Platform</span> &nbsp;&middot;&nbsp; 
+              <strong>Project:</strong> <span id="prevProjectName">Brand Identity, Web Platform & Growth Campaign</span> &nbsp;&middot;&nbsp; 
               <strong>Project Code:</strong> <span id="prevProjectCode" class="mono">SSV003</span> &nbsp;&middot;&nbsp; 
               <strong>Period:</strong> <span id="prevProjectPeriod">01 Oct 2026 – 25 Oct 2026</span>
             </div>
@@ -575,7 +611,7 @@
               </table>
             </div>
             <div class="sac-footnote">
-              *SAC 998314 covers IT design and development services; confirm codes for SMMA, drone and 3D work with your CA.
+              *SAC 998314 covers IT design and development services; confirm SAC codes for marketing, branding and specialized services with your CA.
             </div>
 
             <!-- Payment Schedule / Installments Table -->

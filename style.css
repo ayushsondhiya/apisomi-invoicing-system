@@ -19,8 +19,14 @@
   --text-muted: #94a3b8;
   --text-dim: #64748b;
 
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
+  /* Apisomi Brand Palette */
+  --apisomi-blue: #0066FF;
+  --apisomi-blue-hover: #0052CC;
+  --apisomi-blue-light: #4D94FF;
+  --apisomi-blue-soft: rgba(0, 102, 255, 0.14);
+
+  --primary: var(--apisomi-blue);
+  --primary-hover: var(--apisomi-blue-hover);
   --success: #10b981;
   --success-bg: rgba(16, 185, 129, 0.12);
   --warning: #f59e0b;
@@ -111,15 +117,22 @@ body {
 }
 
 .logo-badge {
-  width: 38px;
   height: 38px;
+  padding: 6px 12px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+  background: var(--apisomi-blue);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.35);
+}
+
+.nav-logo-img {
+  height: 22px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .brand-title {
@@ -134,7 +147,7 @@ body {
 .badge-pro {
   font-size: 0.62rem;
   font-weight: 800;
-  background: #3b82f6;
+  background: var(--apisomi-blue);
   color: #fff;
   padding: 2px 6px;
   border-radius: 4px;
@@ -301,9 +314,9 @@ input:checked + .slider:before {
   border: none;
 }
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary), #2563eb);
+  background: linear-gradient(135deg, var(--apisomi-blue), var(--apisomi-blue-hover));
   color: #fff;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.32);
 }
 .btn-primary:hover {
   filter: brightness(1.1);
@@ -329,7 +342,7 @@ input:checked + .slider:before {
   font-size: 0.78rem;
 }
 .btn-outline:hover {
-  background: rgba(59, 130, 246, 0.1);
+  background: var(--apisomi-blue-soft);
 }
 .btn-outline-danger {
   background: transparent;
@@ -415,7 +428,7 @@ input:checked + .slider:before {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #38bdf8;
+  color: var(--apisomi-blue-light);
   display: block;
   margin-bottom: 8px;
 }
@@ -513,6 +526,68 @@ input:checked + .slider:before {
   border-radius: 4px;
 }
 
+/* Service Category Checkbox Menu */
+.service-selector-box {
+  background: rgba(17, 24, 39, 0.55);
+  border: 1px solid var(--border-app);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.85rem;
+  margin-top: 0.75rem;
+}
+.service-selector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0.55rem;
+}
+.service-selector-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--apisomi-blue-light);
+}
+.service-selector-hint {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+.service-checkbox-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.service-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-app);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.service-check-pill:hover {
+  border-color: rgba(0, 102, 255, 0.45);
+  color: var(--text-main);
+}
+.service-check-pill input[type="checkbox"] {
+  accent-color: var(--apisomi-blue);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.service-check-pill:has(input:checked) {
+  background: var(--apisomi-blue-soft);
+  border-color: var(--apisomi-blue);
+  color: #ffffff;
+}
+
 /* Editor Table */
 .table-responsive {
   overflow-x: auto;
@@ -541,6 +616,16 @@ input:checked + .slider:before {
   color: var(--text-main);
   padding: 5px 6px;
   font-size: 0.8rem;
+}
+.editor-table input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  accent-color: var(--apisomi-blue);
+  cursor: pointer;
+}
+.editor-table tr.row-disabled {
+  opacity: 0.45;
 }
 
 .btn-del-row {
@@ -641,18 +726,44 @@ input:checked + .slider:before {
 
 /* 1. Header */
 .doc-header {
-  border-bottom: 2px solid #0f172a;
+  border-bottom: 2px solid var(--apisomi-blue);
   padding-bottom: 14px;
   margin-bottom: 16px;
 }
 
+.header-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.inv-logo-box {
+  background: var(--apisomi-blue);
+  padding: 8px 14px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.inv-logo-img {
+  height: 24px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
 .header-main-title h1 {
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #0f172a;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  margin-bottom: 0;
+  text-align: right;
 }
 
 .comp-title-row {
@@ -680,7 +791,7 @@ input:checked + .slider:before {
   line-height: 1.4;
 }
 .comp-web {
-  color: #0284c7;
+  color: var(--apisomi-blue);
   font-weight: 500;
 }
 
@@ -729,7 +840,7 @@ input:checked + .slider:before {
   color: #0f172a;
   letter-spacing: -0.01em;
   margin: 16px 0 6px 0;
-  border-bottom: 1.5px solid #0f172a;
+  border-bottom: 1.5px solid var(--apisomi-blue);
   padding-bottom: 3px;
 }
 
@@ -739,7 +850,7 @@ input:checked + .slider:before {
 
 .place-of-supply-banner {
   background: #f8fafc;
-  border-left: 3px solid #0f172a;
+  border-left: 3px solid var(--apisomi-blue);
   padding: 6px 10px;
   font-size: 10.5px;
   color: #334155;
@@ -798,7 +909,7 @@ input:checked + .slider:before {
 .amount-in-words-card {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-left: 3px solid #2563eb;
+  border-left: 3px solid var(--apisomi-blue);
   padding: 10px 12px;
   border-radius: 3px;
 }
@@ -825,8 +936,8 @@ input:checked + .slider:before {
   background: #f8fafc;
 }
 .grand-total-row td {
-  border-top: 2px solid #0f172a;
-  border-bottom: 2px solid #0f172a;
+  border-top: 2px solid var(--apisomi-blue);
+  border-bottom: 2px solid var(--apisomi-blue);
   font-size: 12.5px;
   background: #f1f5f9;
 }

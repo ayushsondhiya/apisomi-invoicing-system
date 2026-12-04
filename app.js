@@ -22,9 +22,9 @@ const state = {
   advanceReceived: 0,
   autoRound: true,
   items: [
-    { id: 1, desc: 'UI/UX design — 12 screens & design system prototype', sac: '998314', qty: 1, unit: 'Lot', rate: 45000 },
-    { id: 2, desc: 'Android & iOS telemetry app development — Sprint 1', sac: '998314', qty: 40, unit: 'Hours', rate: 1200 },
-    { id: 3, desc: 'Cloud API, drone telemetry & automated database deployment', sac: '998314', qty: 1, unit: 'Lot', rate: 25000 }
+    { id: 1, category: 'design', enabled: true, desc: 'UI/UX design — 12 screens & design system prototype', sac: '998314', qty: 1, unit: 'Lot', rate: 45000 },
+    { id: 2, category: 'development', enabled: true, desc: 'Web & mobile application development — Sprint 1', sac: '998314', qty: 40, unit: 'Hours', rate: 1200 },
+    { id: 3, category: 'marketing', enabled: true, desc: 'Performance marketing & brand growth campaign setup', sac: '998361', qty: 1, unit: 'Lot', rate: 25000 }
   ],
   installments: [
     { id: 1, label: 'Milestone 1 — Architecture & Wireframes (50%)', dueDate: '2026-10-15', amount: 59000, txn: 'UTR-HDFC-9928192' },
@@ -34,6 +34,16 @@ const state = {
   ledger: [],
   gsheetWebhookUrl: localStorage.getItem('apisomi_gsheet_webhook') || 'https://script.google.com/macros/s/AKfycbzXIOAA8Guo9nXkKAle7wlg_Wd5wwAQWkWE8bmHhnz13EEDukbhVKAvBzQq7P-h29kf/exec',
   gsheetDirectUrl: localStorage.getItem('apisomi_gsheet_direct') || 'https://docs.google.com/spreadsheets/d/1fubQ-v4GZixmfQOOV2VnrJtoUDNjsSM-wdmwwXwkrQk/edit?usp=sharing'
+};
+
+// Predefined service category templates for the checkbox menu
+const SERVICE_TEMPLATES = {
+  marketing: { desc: 'Performance marketing & brand growth campaign setup', sac: '998361', qty: 1, unit: 'Lot', rate: 25000 },
+  design: { desc: 'UI/UX design — 12 screens & design system prototype', sac: '998314', qty: 1, unit: 'Lot', rate: 45000 },
+  development: { desc: 'Web & mobile application development — Sprint 1', sac: '998314', qty: 40, unit: 'Hours', rate: 1200 },
+  automation: { desc: 'Workflow automation, CRM & API integrations', sac: '998314', qty: 1, unit: 'Lot', rate: 30000 },
+  '3d': { desc: '3D product visualization & motion assets', sac: '998399', qty: 1, unit: 'Lot', rate: 35000 },
+  drone: { desc: 'Drone surveillance & aerial mapping services', sac: '998399', qty: 1, unit: 'Lot', rate: 35000 }
 };
 
 const STORAGE_KEY = 'apisomi_invoices_ledger_v2';
@@ -157,6 +167,7 @@ const el = {
   projectSpecificNote: document.getElementById('projectSpecificNote'),
 
   // Dynamic tables & items
+  serviceCategoryMenu: document.getElementById('serviceCategoryMenu'),
   itemsTableBody: document.getElementById('itemsTableBody'),
   installmentsTableBody: document.getElementById('installmentsTableBody'),
   addItemBtn: document.getElementById('addItemBtn'),
@@ -221,6 +232,10 @@ const el = {
   prevBankAccNo: document.getElementById('prevBankAccNo'),
   prevBankIfsc: document.getElementById('prevBankIfsc'),
   prevBankUpi: document.getElementById('prevBankUpi'),
+  prevBankUpiTop: document.getElementById('prevBankUpiTop'),
+  prevApisomiAddress: document.getElementById('prevApisomiAddress'),
+  prevContactName: document.getElementById('prevContactName'),
+  upiQrContainer: document.getElementById('upiQrContainer'),
   prevProjectNote: document.getElementById('prevProjectNote'),
 
   // Actions
@@ -321,10 +336,40 @@ function attachEvents() {
   ];
   liveInputs.forEach(input => input.addEventListener('input', updateLivePreview));
 
+  // Service Category Checkboxes
+  if (el.serviceCategoryMenu) {
+    el.serviceCategoryMenu.querySelectorAll('input[type="checkbox"][data-service]').forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        const svc = e.target.dataset.service;
+        const checked = e.target.checked;
+        const matching = state.items.filter(it => it.category === svc);
+        if (matching.length > 0) {
+          matching.forEach(it => { it.enabled = checked; });
+        } else if (checked && SERVICE_TEMPLATES[svc]) {
+          const tpl = SERVICE_TEMPLATES[svc];
+          state.items.push({
+            id: Date.now(),
+            category: svc,
+            enabled: true,
+            desc: tpl.desc,
+            sac: tpl.sac,
+            qty: tpl.qty,
+            unit: tpl.unit,
+            rate: tpl.rate
+          });
+        }
+        renderItemsTable();
+        updateLivePreview();
+      });
+    });
+  }
+
   // Add Item
   el.addItemBtn.addEventListener('click', () => {
     state.items.push({
       id: Date.now(),
+      category: 'custom',
+      enabled: true,
       desc: 'Technical Services / Milestone Deliverable',
       sac: '998314',
       qty: 1,
@@ -413,11 +458,23 @@ function handleTaxModeToggle() {
 }
 
 // Render Line Items in Form
+function syncServiceCategoryCheckboxes() {
+  if (!el.serviceCategoryMenu) return;
+  el.serviceCategoryMenu.querySelectorAll('input[type="checkbox"][data-service]').forEach(cb => {
+    const svc = cb.dataset.service;
+    const matching = state.items.filter(it => it.category === svc);
+    cb.checked = matching.some(it => it.enabled !== false);
+  });
+}
+
 function renderItemsTable() {
   el.itemsTableBody.innerHTML = '';
   state.items.forEach((item, idx) => {
+    const isEnabled = item.enabled !== false;
     const tr = document.createElement('tr');
+    if (!isEnabled) tr.classList.add('row-disabled');
     tr.innerHTML = `
+      <td style="text-align: center; vertical-align: middle;"><input type="checkbox" ${isEnabled ? 'checked' : ''} data-field="enabled" data-idx="${idx}" title="Show on invoice"></td>
       <td><input type="text" value="${escapeHtml(item.desc)}" data-field="desc" data-idx="${idx}" placeholder="Deliverable / Milestone"></td>
       <td><input type="text" value="${escapeHtml(item.sac)}" data-field="sac" data-idx="${idx}" class="mono"></td>
       <td><input type="number" min="0" step="any" value="${item.qty}" data-field="qty" data-idx="${idx}"></td>
@@ -438,9 +495,17 @@ function renderItemsTable() {
 
   // Input listeners
   el.itemsTableBody.querySelectorAll('input').forEach(input => {
-    input.addEventListener('input', (e) => {
+    const eventType = input.type === 'checkbox' ? 'change' : 'input';
+    input.addEventListener(eventType, (e) => {
       const idx = e.target.dataset.idx;
       const f = e.target.dataset.field;
+      if (f === 'enabled') {
+        state.items[idx].enabled = e.target.checked;
+        e.target.closest('tr').classList.toggle('row-disabled', !e.target.checked);
+        syncServiceCategoryCheckboxes();
+        updateLivePreview();
+        return;
+      }
       if (f === 'desc') state.items[idx].desc = e.target.value;
       if (f === 'sac') state.items[idx].sac = e.target.value;
       if (f === 'qty') state.items[idx].qty = parseFloat(e.target.value) || 0;
@@ -449,7 +514,7 @@ function renderItemsTable() {
 
       // Update total cell
       const row = e.target.closest('tr');
-      row.children[5].textContent = `₹ ${(state.items[idx].qty * state.items[idx].rate).toLocaleString('en-IN')}`;
+      row.children[6].textContent = `₹ ${(state.items[idx].qty * state.items[idx].rate).toLocaleString('en-IN')}`;
       updateLivePreview();
     });
   });
@@ -463,10 +528,13 @@ function renderItemsTable() {
       }
       const idx = parseInt(e.currentTarget.dataset.idx);
       state.items.splice(idx, 1);
+      syncServiceCategoryCheckboxes();
       renderItemsTable();
       updateLivePreview();
     });
   });
+
+  syncServiceCategoryCheckboxes();
 }
 
 // Render Installments in Form
@@ -515,7 +583,9 @@ function renderInstallmentsTable() {
 
 // Financial Computations
 function calculateFinancials() {
-  const subtotal = state.items.reduce((acc, it) => acc + (it.qty * it.rate), 0);
+  const subtotal = state.items
+    .filter(it => it.enabled !== false)
+    .reduce((acc, it) => acc + (it.qty * it.rate), 0);
   const discountAmount = (subtotal * state.discountPct) / 100;
   const taxableValue = Math.max(0, subtotal - discountAmount);
 
@@ -628,21 +698,28 @@ function updateLivePreview() {
   el.prevProjectCode.textContent = (el.projectCode.value.trim() || 'XXX000').toUpperCase();
   el.prevProjectPeriod.textContent = el.projectPeriod.value || '-';
 
-  // Render Items in Preview
+  // Render Items in Preview (only enabled items)
   el.prevItemsTbody.innerHTML = '';
-  state.items.forEach((item, idx) => {
+  const activeItems = state.items.filter(it => it.enabled !== false);
+  if (activeItems.length === 0) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td style="color:#64748b; font-weight:600;">${idx + 1}</td>
-      <td style="font-weight:600; color:#0f172a;">${escapeHtml(item.desc)}</td>
-      <td class="mono-cell" style="color:#64748b;">${escapeHtml(item.sac)}</td>
-      <td style="text-align: center;">${item.qty}</td>
-      <td style="text-align: center; color:#64748b;">${escapeHtml(item.unit)}</td>
-      <td style="text-align: right;" class="mono-cell">${formatINR(item.rate)}</td>
-      <td style="text-align: right; font-weight:600;" class="mono-cell">${formatINR(item.qty * item.rate)}</td>
-    `;
+    tr.innerHTML = `<td colspan="7" style="text-align:center; color:#94a3b8; padding:10px;">No services selected. Check a service category above to show items on this invoice.</td>`;
     el.prevItemsTbody.appendChild(tr);
-  });
+  } else {
+    activeItems.forEach((item, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="color:#64748b; font-weight:600;">${idx + 1}</td>
+        <td style="font-weight:600; color:#0f172a;">${escapeHtml(item.desc)}</td>
+        <td class="mono-cell" style="color:#64748b;">${escapeHtml(item.sac)}</td>
+        <td style="text-align: center;">${item.qty}</td>
+        <td style="text-align: center; color:#64748b;">${escapeHtml(item.unit)}</td>
+        <td style="text-align: right;" class="mono-cell">${formatINR(item.rate)}</td>
+        <td style="text-align: right; font-weight:600;" class="mono-cell">${formatINR(item.qty * item.rate)}</td>
+      `;
+      el.prevItemsTbody.appendChild(tr);
+    });
+  }
 
   // Render Installments in Preview
   el.prevInstallmentsTbody.innerHTML = '';
@@ -659,9 +736,9 @@ function updateLivePreview() {
         <td style="color:#64748b;">${formatApisomiDate(inst.dueDate)}</td>
         <td style="text-align: right; font-weight:600;" class="mono-cell">${formatINR(inst.amount)}</td>
         <td style="text-align: center;">
-          ${hasTxn 
-            ? `<span class="txn-ref-badge">${escapeHtml(inst.txn)}</span>` 
-            : `<span class="empty-txn-slot">Pending Txn / UTR</span>`}
+          ${hasTxn
+          ? `<span class="txn-ref-badge">${escapeHtml(inst.txn)}</span>`
+          : `<span class="empty-txn-slot">Pending Txn / UTR</span>`}
         </td>
       `;
       el.prevInstallmentsTbody.appendChild(tr);
@@ -708,7 +785,42 @@ function updateLivePreview() {
   el.prevBankAccNo.textContent = el.bankAccNo.value;
   el.prevBankIfsc.textContent = el.bankIfsc.value;
   el.prevBankUpi.textContent = el.bankUpi.value;
+  if (el.prevBankUpiTop) {
+    el.prevBankUpiTop.textContent = el.bankUpi.value;
+  }
+  if (el.prevApisomiAddress) {
+    el.prevApisomiAddress.textContent = el.apisomiAddress.value;
+  }
+  if (el.prevContactName) {
+    el.prevContactName.textContent = (el.apisomiContact.value || 'Ayush Sondhiya').split(',')[0].trim();
+  }
   el.prevProjectNote.textContent = el.projectSpecificNote.value || 'None';
+
+  // Dynamic Scannable UPI QR Code
+  renderUpiQrCode({
+    upiId: el.bankUpi.value.trim(),
+    payeeName: el.bankAccName.value.trim() || 'Apisomi',
+    amount: calc.balanceDue > 0 ? calc.balanceDue.toFixed(2) : calc.grandTotal.toFixed(2),
+    note: el.invNumber.value.trim() || 'Invoice'
+  });
+}
+
+let lastQrPayload = '';
+function renderUpiQrCode({ upiId, payeeName, amount, note }) {
+  if (!el.upiQrContainer || typeof QRCode === 'undefined') return;
+  const pa = upiId || 'apisomi@okhdfcbank';
+  const payload = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+  if (payload === lastQrPayload) return;
+  lastQrPayload = payload;
+  el.upiQrContainer.innerHTML = '';
+  new QRCode(el.upiQrContainer, {
+    text: payload,
+    width: 112,
+    height: 112,
+    colorDark: '#0f172a',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
 }
 
 // PDF Export & Automatic Logging
@@ -758,10 +870,10 @@ async function exportPdfAndLog() {
 
   // 2. Export PDF
   const opt = {
-    margin: [6, 6, 6, 6],
+    margin: [0, 0, 0, 0],
     filename: pdfFilename,
     image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, logging: false },
+    html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#0066ff' },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
 
@@ -769,7 +881,7 @@ async function exportPdfAndLog() {
     el.downloadPdfBtn.disabled = true;
     el.downloadPdfBtn.textContent = 'Generating PDF & Logging...';
     await html2pdf().set(opt).from(el.invoiceDocument).save();
-    
+
     // Sync to Google Sheet if configured
     let gsheetMsg = '';
     if (state.gsheetWebhookUrl) {
@@ -937,7 +1049,7 @@ function renderLedgerTable() {
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="mono font-semibold" style="color:#38bdf8;">${escapeHtml(rec.invoiceNo)}</td>
+      <td class="mono font-semibold" style="color:#4D94FF;">${escapeHtml(rec.invoiceNo)}</td>
       <td>${rec.invoiceDate}</td>
       <td><strong>${escapeHtml(rec.projectCode)}</strong></td>
       <td>${escapeHtml(rec.clientName)}</td>
@@ -996,7 +1108,7 @@ function resetToDefaults() {
   el.clientGstin.value = '06AAACA1234A1Z5';
   el.clientPan.value = 'AAACA1234A';
   el.clientStateSelect.value = '06|Haryana';
-  el.projectName.value = 'Drone Fleet Telemetry & Cloud Platform';
+  el.projectName.value = 'Brand Identity, Web Platform & Growth Campaign';
   el.projectPeriod.value = '01 Oct 2026 – 25 Oct 2026';
   if (el.apisomiTagline) el.apisomiTagline.value = ': marketing design developement';
   if (el.apisomiWeb) el.apisomiWeb.value = '';
@@ -1006,9 +1118,9 @@ function resetToDefaults() {
   state.advanceReceived = 0;
 
   state.items = [
-    { id: 1, desc: 'UI/UX design — 12 screens & design system prototype', sac: '998314', qty: 1, unit: 'Lot', rate: 45000 },
-    { id: 2, desc: 'Android & iOS telemetry app development — Sprint 1', sac: '998314', qty: 40, unit: 'Hours', rate: 1200 },
-    { id: 3, desc: 'Cloud API, drone telemetry & automated database deployment', sac: '998314', qty: 1, unit: 'Lot', rate: 25000 }
+    { id: 1, category: 'design', enabled: true, desc: 'UI/UX design — 12 screens & design system prototype', sac: '998314', qty: 1, unit: 'Lot', rate: 45000 },
+    { id: 2, category: 'development', enabled: true, desc: 'Web & mobile application development — Sprint 1', sac: '998314', qty: 40, unit: 'Hours', rate: 1200 },
+    { id: 3, category: 'marketing', enabled: true, desc: 'Performance marketing & brand growth campaign setup', sac: '998361', qty: 1, unit: 'Lot', rate: 25000 }
   ];
 
   state.installments = [
@@ -1300,7 +1412,7 @@ function showToast(msg) {
   toast.style.bottom = '20px';
   toast.style.right = '20px';
   toast.style.background = '#0f172a';
-  toast.style.border = '1px solid #3b82f6';
+  toast.style.border = '1px solid #0066FF';
   toast.style.color = '#fff';
   toast.style.padding = '12px 18px';
   toast.style.borderRadius = '8px';
