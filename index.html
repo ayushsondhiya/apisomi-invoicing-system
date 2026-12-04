@@ -39,6 +39,16 @@
           <span id="taxModeBadge" class="mode-pill non-gst">Non-GST (Current)</span>
         </div>
 
+        <!-- Final Paid Invoice Switch -->
+        <div class="gst-toggle-card" title="Mark invoice as Final Paid Invoice (Balance Due becomes ₹ 0.00)">
+          <span class="gst-label">Status:</span>
+          <label class="switch">
+            <input type="checkbox" id="paidModeToggle">
+            <span class="slider"></span>
+          </label>
+          <span id="paidModeBadge" class="mode-pill non-gst">Due / Unpaid</span>
+        </div>
+
         <!-- Google Sheet Sync Button & Status -->
         <button id="googleSheetBtn" class="btn btn-secondary" title="Google Sheet Configuration">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -464,6 +474,7 @@
                 </div>
                 <div class="header-main-title">
                   <h1 id="prevDocHeading">APISOMI — TAX INVOICE</h1>
+                  <div id="prevPaidStamp" class="paid-stamp-badge hidden">PAID IN FULL</div>
                 </div>
               </div>
               
@@ -688,10 +699,10 @@
                       <td class="mono text-right bold-cell" id="prevSummaryGrandTotal">0.00</td>
                     </tr>
                     <tr>
-                      <td>Less: Advance received</td>
+                      <td id="prevAdvanceLabel">Less: Advance received</td>
                       <td class="mono text-right" id="prevSummaryAdvance">– 0.00</td>
                     </tr>
-                    <tr class="balance-due-row">
+                    <tr id="prevBalanceRow" class="balance-due-row">
                       <td class="bold-cell">Balance Due</td>
                       <td class="mono text-right bold-cell" id="prevSummaryBalance">0.00</td>
                     </tr>

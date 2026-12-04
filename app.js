@@ -15,6 +15,7 @@
 // Application State
 const state = {
   isGstMode: false,
+  isFinalPaid: false,
   gstRate: 18,
   projectCode: 'SSV003',
   invSeq: '01',
@@ -102,6 +103,8 @@ function doGet(e) {
 const el = {
   taxModeToggle: document.getElementById('taxModeToggle'),
   taxModeBadge: document.getElementById('taxModeBadge'),
+  paidModeToggle: document.getElementById('paidModeToggle'),
+  paidModeBadge: document.getElementById('paidModeBadge'),
   projectCode: document.getElementById('projectCode'),
   invSeq: document.getElementById('invSeq'),
   invNumber: document.getElementById('invNumber'),
@@ -175,6 +178,9 @@ const el = {
 
   // Preview elements
   prevDocHeading: document.getElementById('prevDocHeading'),
+  prevPaidStamp: document.getElementById('prevPaidStamp'),
+  prevAdvanceLabel: document.getElementById('prevAdvanceLabel'),
+  prevBalanceRow: document.getElementById('prevBalanceRow'),
   previewDocType: document.getElementById('previewDocType'),
   fileNamePreview: document.getElementById('fileNamePreview'),
   prevInvNum: document.getElementById('prevInvNum'),
@@ -286,8 +292,10 @@ function computeInvoiceNumber() {
   // Proposal ref sync
   el.proposalRef.value = `APS-TCP-${proj}-${seq} · Client PO No. [N/A]`;
 
-  // Filename format: Apisomi_[Project]_Invoice_[NN].pdf
-  const pdfName = `Apisomi_${proj}_Invoice_${seq}.pdf`;
+  // Filename format: Apisomi_[Project]_Invoice_[NN].pdf (or Final_Paid_Invoice)
+  const pdfName = state.isFinalPaid
+    ? `Apisomi_${proj}_Final_Paid_Invoice_${seq}.pdf`
+    : `Apisomi_${proj}_Invoice_${seq}.pdf`;
   el.fileNamePreview.textContent = pdfName;
 }
 
@@ -298,6 +306,14 @@ function attachEvents() {
     state.isGstMode = e.target.checked;
     handleTaxModeToggle();
   });
+
+  // Final Paid Invoice Toggle
+  if (el.paidModeToggle) {
+    el.paidModeToggle.addEventListener('change', (e) => {
+      state.isFinalPaid = e.target.checked;
+      handlePaidModeToggle();
+    });
+  }
 
   // Client State change (triggers auto CGST+SGST vs IGST)
   el.clientStateSelect.addEventListener('change', updateLivePreview);
@@ -429,6 +445,36 @@ function attachEvents() {
   });
 }
 
+function syncDocumentHeading() {
+  if (state.isFinalPaid) {
+    el.prevDocHeading.textContent = state.isGstMode ? 'APISOMI — FINAL PAID TAX INVOICE' : 'APISOMI — FINAL PAID INVOICE';
+    el.previewDocType.textContent = state.isGstMode ? 'Final Paid Tax Invoice' : 'Final Paid Invoice';
+  } else {
+    el.prevDocHeading.textContent = state.isGstMode ? 'APISOMI — TAX INVOICE' : 'APISOMI — INVOICE';
+    el.previewDocType.textContent = state.isGstMode ? 'GST Tax Invoice' : 'Non-GST Bill of Supply';
+  }
+}
+
+function handlePaidModeToggle() {
+  if (el.paidModeBadge) {
+    if (state.isFinalPaid) {
+      el.paidModeBadge.textContent = 'PAID — Final Invoice';
+      el.paidModeBadge.classList.remove('non-gst');
+      el.paidModeBadge.classList.add('gst-active');
+    } else {
+      el.paidModeBadge.textContent = 'Due / Unpaid';
+      el.paidModeBadge.classList.remove('gst-active');
+      el.paidModeBadge.classList.add('non-gst');
+    }
+  }
+  if (el.prevPaidStamp) {
+    el.prevPaidStamp.classList.toggle('hidden', !state.isFinalPaid);
+  }
+  syncDocumentHeading();
+  computeInvoiceNumber();
+  updateLivePreview();
+}
+
 // Tax Mode Toggle
 function handleTaxModeToggle() {
   if (state.isGstMode) {
@@ -440,8 +486,6 @@ function handleTaxModeToggle() {
     el.gstinStatusLabel.style.color = '#34d399';
     el.gstRateRow.classList.remove('hidden');
     el.prevNonGstTaxRow.classList.add('hidden');
-    el.prevDocHeading.textContent = 'APISOMI — TAX INVOICE';
-    el.previewDocType.textContent = 'GST Tax Invoice';
   } else {
     el.taxModeBadge.textContent = 'Non-GST (Current)';
     el.taxModeBadge.classList.remove('gst-active');
@@ -451,9 +495,8 @@ function handleTaxModeToggle() {
     el.gstinStatusLabel.style.color = '#fbbf24';
     el.gstRateRow.classList.add('hidden');
     el.prevNonGstTaxRow.classList.remove('hidden');
-    el.prevDocHeading.textContent = 'APISOMI — INVOICE';
-    el.previewDocType.textContent = 'Non-GST Bill of Supply';
   }
+  syncDocumentHeading();
   updateLivePreview();
 }
 
@@ -618,7 +661,8 @@ function calculateFinancials() {
     roundOff = grandTotal - rawGrandTotal;
   }
 
-  const balanceDue = Math.max(0, grandTotal - state.advanceReceived);
+  const effectiveAdvance = state.isFinalPaid ? grandTotal : state.advanceReceived;
+  const balanceDue = Math.max(0, grandTotal - effectiveAdvance);
 
   return {
     subtotal,
@@ -633,7 +677,7 @@ function calculateFinancials() {
     totalTax,
     roundOff,
     grandTotal,
-    advanceReceived: state.advanceReceived,
+    advanceReceived: effectiveAdvance,
     balanceDue
   };
 }
@@ -773,8 +817,14 @@ function updateLivePreview() {
   const sign = calc.roundOff >= 0 ? '+' : '–';
   el.prevSummaryRoundoff.textContent = `${sign} ${Math.abs(calc.roundOff).toFixed(2)}`;
   el.prevSummaryGrandTotal.textContent = formatINR(calc.grandTotal);
+  if (el.prevAdvanceLabel) {
+    el.prevAdvanceLabel.textContent = state.isFinalPaid ? 'Less: Total Paid (Settled)' : 'Less: Advance received';
+  }
   el.prevSummaryAdvance.textContent = `– ${formatINR(calc.advanceReceived)}`;
-  el.prevSummaryBalance.textContent = formatINR(calc.balanceDue);
+  el.prevSummaryBalance.textContent = state.isFinalPaid ? `${formatINR(calc.balanceDue)} (PAID)` : formatINR(calc.balanceDue);
+  if (el.prevBalanceRow) {
+    el.prevBalanceRow.classList.toggle('is-paid', state.isFinalPaid);
+  }
 
   // Amount in Words
   el.prevAmountWords.textContent = inrToWords(Math.round(calc.grandTotal));
@@ -829,7 +879,9 @@ async function exportPdfAndLog() {
   const proj = (el.projectCode.value.trim() || 'PROJECT').toUpperCase();
   const seq = (el.invSeq.value.trim() || '01');
   const invNumber = el.invNumber.value.trim();
-  const pdfFilename = `Apisomi_${proj}_Invoice_${seq}.pdf`;
+  const pdfFilename = state.isFinalPaid
+    ? `Apisomi_${proj}_Final_Paid_Invoice_${seq}.pdf`
+    : `Apisomi_${proj}_Invoice_${seq}.pdf`;
 
   // 1. Record in Ledger
   const record = {
